@@ -78,6 +78,11 @@ class WC_Admin_List_Table_Products extends WC_Admin_List_Table {
 	 * @return void
 	 */
 	public function prime_status_counts_cache(): void {
+		$screen = get_current_screen();
+		if ( ! $screen || 'edit-product' !== $screen->id ) {
+			return;
+		}
+
 		// Performance note: the current listings architecture prevents us from isolating wp_count_posts calls.
 		// In the context of the products page, we can still isolate the underlying SQL by warming up the wp_count_posts cache.
 		$cache = (object) array_map(
