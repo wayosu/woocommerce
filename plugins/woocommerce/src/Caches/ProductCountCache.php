@@ -29,7 +29,7 @@ class ProductCountCache {
 	 * improved backward compatibility with some of the extensions that don't register all statuses they use with
 	 * WooCommerce.
 	 *
-	 * @param string $product_type The type of product.
+	 * @param string $product_type The post type (e.g. 'product', 'product_variation').
 	 *
 	 * @return string[]
 	 */
@@ -42,7 +42,7 @@ class ProductCountCache {
 	/**
 	 * Adds the given statuses to the cached statuses array for the product type if they are not already stored.
 	 *
-	 * @param string   $product_type     The product type to save with.
+	 * @param string   $product_type     The post type (e.g. 'product', 'product_variation').
 	 * @param string[] $product_statuses One or more statuses to add.
 	 *
 	 * @return void
@@ -65,7 +65,7 @@ class ProductCountCache {
 	/**
 	 * Get the cache key for a given product type and status.
 	 *
-	 * @param string $product_type   The type of product.
+	 * @param string $product_type   The post type (e.g. 'product', 'product_variation').
 	 * @param string $product_status The status of the product.
 	 *
 	 * @return string
@@ -77,7 +77,7 @@ class ProductCountCache {
 	/**
 	 * Get the cache key for saved statuses of the given product type.
 	 *
-	 * @param string $product_type The type of product.
+	 * @param string $product_type The post type (e.g. 'product', 'product_variation').
 	 *
 	 * @return string
 	 */
@@ -88,7 +88,7 @@ class ProductCountCache {
 	/**
 	 * Check if the cache has a value for a given product type and status.
 	 *
-	 * @param string $product_type   The type of product.
+	 * @param string $product_type   The post type (e.g. 'product', 'product_variation').
 	 * @param string $product_status The status of the product.
 	 *
 	 * @return bool
@@ -100,7 +100,7 @@ class ProductCountCache {
 	/**
 	 * Set the cache value for a given product type and status.
 	 *
-	 * @param string $product_type   The type of product.
+	 * @param string $product_type   The post type (e.g. 'product', 'product_variation').
 	 * @param string $product_status The status slug of the product.
 	 * @param int    $value          The value to set.
 	 *
@@ -114,7 +114,7 @@ class ProductCountCache {
 	/**
 	 * Set the cache count value for multiple statuses at once.
 	 *
-	 * @param string            $product_type The product type being set.
+	 * @param string            $product_type The post type (e.g. 'product', 'product_variation').
 	 * @param array<string,int> $counts       Counts keyed by status slug (e.g. [ 'publish' => 10, 'draft' => 5 ]).
 	 *
 	 * @return array<string,bool>
@@ -137,7 +137,7 @@ class ProductCountCache {
 	/**
 	 * Get the cache value for a given product type and set of statuses.
 	 *
-	 * @param string   $product_type     The type of product.
+	 * @param string   $product_type     The post type (e.g. 'product', 'product_variation').
 	 * @param string[] $product_statuses The statuses to retrieve.
 	 *
 	 * @return array<string,int>|null
@@ -175,7 +175,7 @@ class ProductCountCache {
 	/**
 	 * Increment the cache value for a given product type and status.
 	 *
-	 * @param string $product_type   The type of product.
+	 * @param string $product_type   The post type (e.g. 'product', 'product_variation').
 	 * @param string $product_status The status of the product.
 	 * @param int    $offset         The amount to increment by.
 	 *
@@ -188,7 +188,7 @@ class ProductCountCache {
 	/**
 	 * Decrement the cache value for a given product type and status.
 	 *
-	 * @param string $product_type   The type of product.
+	 * @param string $product_type   The post type (e.g. 'product', 'product_variation').
 	 * @param string $product_status The status of the product.
 	 * @param int    $offset         The amount to decrement by.
 	 *
@@ -201,7 +201,7 @@ class ProductCountCache {
 	/**
 	 * Flush the cache for a given product type and statuses.
 	 *
-	 * @param string   $product_type     The type of product.
+	 * @param string   $product_type     The post type (e.g. 'product', 'product_variation').
 	 * @param string[] $product_statuses The statuses to flush. Flushes all known statuses if empty.
 	 *
 	 * @return void
