@@ -41,6 +41,13 @@ class ProductCountCacheService {
 	private array $initial_product_statuses = array();
 
 	/**
+	 * Set of product IDs currently being created in this request (keyed by ID; detected via old_status='new').
+	 *
+	 * @var array<int,true>
+	 */
+	private array $products_in_creation = array();
+
+	/**
 	 * Class initialization, invoked by the DI container.
 	 *
 	 * @internal
@@ -107,6 +114,7 @@ class ProductCountCacheService {
 		// In-memory status may diverge from DB after a mid-creation wp_update_post; do not increment here.
 		if ( isset( $this->product_statuses[ $product_id ] ) ) {
 			$this->maybe_restore_initial_status_count( $product_id );
+			unset( $this->products_in_creation[ $product_id ] );
 			return;
 		}
 
@@ -116,6 +124,7 @@ class ProductCountCacheService {
 			$this->product_statuses[ $product_id ] = $product_status;
 			$this->product_count_cache->increment( 'product', $product_status );
 		}
+		unset( $this->products_in_creation[ $product_id ] );
 	}
 
 	/**
@@ -132,13 +141,18 @@ class ProductCountCacheService {
 			return;
 		}
 
+		$product_id = $post->ID;
+
+		// WordPress uses 'new' as old_status exclusively on the first transition_post_status of a newly inserted post.
+		if ( 'new' === $old_status ) {
+			$this->products_in_creation[ $product_id ] = true;
+		}
+
 		$is_new_cached = $this->product_count_cache->is_cached( 'product', $new_status );
 		$is_old_cached = $this->product_count_cache->is_cached( 'product', $old_status );
 		if ( ! $is_new_cached && ! $is_old_cached ) {
 			return;
 		}
-
-		$product_id = $post->ID;
 
 		// If the status count has already been incremented for this product, skip.
 		if ( ( $this->product_statuses[ $product_id ] ?? null ) === $new_status ) {
@@ -152,9 +166,9 @@ class ProductCountCacheService {
 			$this->product_count_cache->increment( 'product', $new_status );
 		}
 
-		// Record old status for new-product correction only on the first transition seen for this product.
+		// Record old status for creation-time correction only; existing-product decrements are correct and must not be reversed.
 		// If $previously_tracked, an earlier transition already counted the old status — decrement is legitimate.
-		if ( ! $previously_tracked && ! isset( $this->initial_product_statuses[ $product_id ] ) && $was_decremented ) {
+		if ( ! $previously_tracked && $was_decremented && ! isset( $this->initial_product_statuses[ $product_id ] ) && isset( $this->products_in_creation[ $product_id ] ) ) {
 			$this->initial_product_statuses[ $product_id ] = $old_status;
 		} elseif ( ( $this->initial_product_statuses[ $product_id ] ?? null ) === $new_status ) {
 			unset( $this->initial_product_statuses[ $product_id ] );
@@ -179,7 +193,7 @@ class ProductCountCacheService {
 				$this->product_count_cache->decrement( 'product', $product_status );
 			}
 
-			unset( $this->product_statuses[ $post_id ] );
+			unset( $this->product_statuses[ $post_id ], $this->products_in_creation[ $post_id ] );
 		}
 	}
 
